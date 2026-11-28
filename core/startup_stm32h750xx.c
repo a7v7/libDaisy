@@ -659,13 +659,10 @@ void __attribute__ ((weak)) OTG_HS_WKUP_IRQHandler()
 	asm("bkpt 255");
 }
 
-void __attribute__ ((weak)) OTG_HS_IRQHandler() 
-{
-	//If you hit the breakpoint below, one of the interrupts was unhandled in your code. 
-	//Define the following function in your code to handle it:
-	//	extern "C" void OTG_HS_IRQHandler();
-	asm("bkpt 255");
-}
+// No placeholder here: libDaisy's weak handler in src/sys/system.cpp is the
+// default (TinyUSB's strong one replaces it). A weak placeholder here would
+// compete with it, and the linker keeps whichever weak copy it sees first.
+void OTG_HS_IRQHandler();
 
 void __attribute__ ((weak)) DCMI_IRQHandler() 
 {
@@ -851,13 +848,10 @@ void __attribute__ ((weak)) OTG_FS_WKUP_IRQHandler()
 	asm("bkpt 255");
 }
 
-void __attribute__ ((weak)) OTG_FS_IRQHandler() 
-{
-	//If you hit the breakpoint below, one of the interrupts was unhandled in your code. 
-	//Define the following function in your code to handle it:
-	//	extern "C" void OTG_FS_IRQHandler();
-	asm("bkpt 255");
-}
+// No placeholder here: libDaisy's weak handler in src/sys/system.cpp is the
+// default (TinyUSB's strong one replaces it). A weak placeholder here would
+// compete with it, and the linker keeps whichever weak copy it sees first.
+void OTG_FS_IRQHandler();
 
 void __attribute__ ((weak)) DMAMUX1_OVR_IRQHandler() 
 {
@@ -1285,7 +1279,12 @@ void I2C3_ER_IRQHandler()             __attribute__ ((weak, alias ("Default_Hand
 void OTG_HS_EP1_OUT_IRQHandler()      __attribute__ ((weak, alias ("Default_Handler")));
 void OTG_HS_EP1_IN_IRQHandler()       __attribute__ ((weak, alias ("Default_Handler")));
 void OTG_HS_WKUP_IRQHandler()         __attribute__ ((weak, alias ("Default_Handler")));
-void OTG_HS_IRQHandler()              __attribute__ ((weak, alias ("Default_Handler")));
+// OTG_HS_IRQHandler and OTG_FS_IRQHandler get no Default_Handler alias:
+// libDaisy's weak handlers in src/sys/system.cpp are the defaults
+// (TinyUSB's strong ones replace them). A weak alias here would compete with
+// them, and the linker keeps whichever weak copy it sees first, which is this
+// file's, since it's compiled into the program ahead of libdaisy.a.
+void OTG_HS_IRQHandler();
 void DCMI_IRQHandler()                __attribute__ ((weak, alias ("Default_Handler")));
 void CRYP_IRQHandler()                __attribute__ ((weak, alias ("Default_Handler")));
 void HASH_RNG_IRQHandler()            __attribute__ ((weak, alias ("Default_Handler")));
@@ -1309,7 +1308,7 @@ void SPDIF_RX_IRQHandler()            __attribute__ ((weak, alias ("Default_Hand
 void OTG_FS_EP1_OUT_IRQHandler()      __attribute__ ((weak, alias ("Default_Handler")));
 void OTG_FS_EP1_IN_IRQHandler()       __attribute__ ((weak, alias ("Default_Handler")));
 void OTG_FS_WKUP_IRQHandler()         __attribute__ ((weak, alias ("Default_Handler")));
-void OTG_FS_IRQHandler()              __attribute__ ((weak, alias ("Default_Handler")));
+void OTG_FS_IRQHandler();             // see OTG_HS_IRQHandler above
 void DMAMUX1_OVR_IRQHandler()         __attribute__ ((weak, alias ("Default_Handler")));
 void HRTIM1_Master_IRQHandler()       __attribute__ ((weak, alias ("Default_Handler")));
 void HRTIM1_TIMA_IRQHandler()         __attribute__ ((weak, alias ("Default_Handler")));

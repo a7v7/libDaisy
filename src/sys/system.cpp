@@ -113,13 +113,28 @@ extern "C"
             HAL_PCD_IRQHandler(&hpcd_USB_OTG_HS);
     }
 
-    // Weak, so TinyUSB (src/tinyusb) can take over this port.
+    // OTG_HS_IRQHandler and OTG_FS_IRQHandler are weak so TinyUSB
+    // (src/tinyusb) can take over a port with its own strong handler. They
+    // live here because system.o is always linked, so the vector table always
+    // finds them. The startup file deliberately has no placeholders for these
+    // two: a weak placeholder there would win over these and send USB
+    // interrupts to Default_Handler.
     __attribute__((weak)) void OTG_HS_IRQHandler(void)
     {
         if(hhcd_USB_OTG_HS.Instance)
             HAL_HCD_IRQHandler(&hhcd_USB_OTG_HS);
         if(hpcd_USB_OTG_HS.Instance)
             HAL_PCD_IRQHandler(&hpcd_USB_OTG_HS);
+    }
+
+    extern PCD_HandleTypeDef hpcd_USB_OTG_FS;
+
+    // The instance check skips interrupts left pending from before USB was
+    // set up (for example by the ST bootloader after `make program-dfu`).
+    __attribute__((weak)) void OTG_FS_IRQHandler(void)
+    {
+        if(hpcd_USB_OTG_FS.Instance)
+            HAL_PCD_IRQHandler(&hpcd_USB_OTG_FS);
     }
 
     // TODO: Add some real handling to the HardFaultHandler

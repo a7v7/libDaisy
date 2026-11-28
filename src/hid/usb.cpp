@@ -158,7 +158,8 @@ static void UsbErrorHandler()
 // IRQ Handler
 extern "C"
 {
-    // Shared USB IRQ Handlers for USB HS peripheral are located in sys/System.cpp
+    // The main USB IRQ handlers (OTG_FS_IRQHandler, OTG_HS_IRQHandler) and the
+    // shared HS handlers are in sys/system.cpp, which is always linked.
 
     void OTG_FS_EP1_OUT_IRQHandler(void)
     {
@@ -166,12 +167,6 @@ extern "C"
     }
 
     void OTG_FS_EP1_IN_IRQHandler(void)
-    {
-        HAL_PCD_IRQHandler(&hpcd_USB_OTG_FS);
-    }
-
-    // Weak, so TinyUSB (src/tinyusb) can take over this port.
-    __attribute__((weak)) void OTG_FS_IRQHandler(void)
     {
         HAL_PCD_IRQHandler(&hpcd_USB_OTG_FS);
     }
